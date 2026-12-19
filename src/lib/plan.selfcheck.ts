@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { DAILY_CAP_MESSAGE, PLAN_TABLE } from './plan';
+assert.equal(PLAN_TABLE.free.dailyLimit, 10);
+assert.equal(PLAN_TABLE.unlimited.dailyLimit, Infinity);
+assert.equal(PLAN_TABLE['staley-os'].crm, true);
+assert.equal(PLAN_TABLE.free.crm, false);
+assert.ok(!/\$|price|\d+\/mo/i.test(DAILY_CAP_MESSAGE.replace("today's 10", '')), 'no price in app');
+console.log('plan selfcheck ok');
+import { HEADLINE as H2, UNLIMITED_POINTS } from './plan';
+if (H2 !== 'Always updated. Never stale.') throw new Error('headline changed');
+if (UNLIMITED_POINTS.some((s) => /\$|\d+\s*(usd|\/mo)/i.test(s) || s.includes('—'))) throw new Error('price or em dash in unlimited copy');
+console.log('unlimited copy ok');

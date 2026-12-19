@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Decom Desk",
+    "slug": "decom-desk",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "decomdesk",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.example.decomdesk",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.example.decomdesk"
+    },
+    "web": {
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "icon": "./assets/icon.png"
+  }
+}
