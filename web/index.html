@@ -48,6 +48,8 @@ dialog::backdrop{background:rgba(5,9,15,.7)}
 dialog h2{font-size:17px;margin-bottom:12px}
 dialog label{display:block;color:var(--dim);font-size:12px;font-weight:600;margin:9px 0 3px}
 dialog input,dialog select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:inherit;font-size:14px}
+dialog label.inline{display:flex;align-items:center;gap:7px;color:var(--ink);font-weight:500;font-size:13px;margin:5px 0}
+dialog label.inline input{width:auto}
 dialog .pair{display:flex;gap:9px}
 dialog .pair>div{flex:1}
 dialog .btns{display:flex;gap:9px;margin-top:16px}
@@ -84,6 +86,31 @@ footer{color:var(--dim);font-size:12px;text-align:center;padding:22px 0 8px;line
     <div class="pair">
       <div><label>Stage</label><select name="stage"></select></div>
       <div><label>Trigger</label><select name="trigger"></select></div>
+    </div>
+    <div class="btns">
+      <button value="cancel" class="x" type="submit" formnovalidate>Cancel</button>
+      <button value="save" class="go" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="addjob">
+  <form method="dialog">
+    <h2>Add a job</h2>
+    <label>Site name</label><input name="name" required maxlength="80" autocomplete="off">
+    <div class="pair">
+      <div><label>Square feet</label><input name="squareFeet" type="number" min="1" max="2000000" required inputmode="numeric"></div>
+      <div><label>Workstations</label><input name="workstations" type="number" min="1" max="20000" required inputmode="numeric"></div>
+    </div>
+    <div class="pair">
+      <div><label>Floors</label><input name="floors" type="number" min="1" max="200" value="1" inputmode="numeric"></div>
+      <div><label>&nbsp;</label>
+        <label class="inline"><input type="checkbox" name="freightElevator"> freight elevator</label>
+        <label class="inline"><input type="checkbox" name="dock"> loading dock</label>
+      </div>
+    </div>
+    <div class="pair">
+      <div><label>Start</label><input name="start" type="date"></div>
+      <div><label>End</label><input name="end" type="date"></div>
     </div>
     <div class="btns">
       <button value="cancel" class="x" type="submit" formnovalidate>Cancel</button>
