@@ -38,6 +38,22 @@ nav button.on{color:var(--ink);border-color:var(--acc);background:#16233a}
 .chk{display:flex;align-items:center;gap:9px;margin-top:10px;color:var(--dim);font-size:14px;cursor:pointer;user-select:none}
 .chk input{width:18px;height:18px;accent-color:var(--won)}
 .empty{color:var(--dim);text-align:center;padding:40px 0}
+.tag.mine{color:var(--won);border-color:var(--won)}
+.addbar{width:100%;background:transparent;border:1px dashed var(--line);color:var(--acc);border-radius:11px;padding:12px 0;font:inherit;font-size:14px;font-weight:600;cursor:pointer;margin:10px 0}
+.addbar:hover{border-color:var(--acc)}
+.del{margin-left:auto;background:none;border:0;color:var(--dim);font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
+.del:hover{color:var(--warn)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:420px;width:92%}
+dialog::backdrop{background:rgba(5,9,15,.7)}
+dialog h2{font-size:17px;margin-bottom:12px}
+dialog label{display:block;color:var(--dim);font-size:12px;font-weight:600;margin:9px 0 3px}
+dialog input,dialog select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:inherit;font-size:14px}
+dialog .pair{display:flex;gap:9px}
+dialog .pair>div{flex:1}
+dialog .btns{display:flex;gap:9px;margin-top:16px}
+dialog .btns button{flex:1;border-radius:9px;padding:10px 0;font:inherit;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--line)}
+dialog .btns .go{background:var(--acc);border-color:var(--acc);color:#06121f}
+dialog .btns .x{background:transparent;color:var(--dim)}
 footer{color:var(--dim);font-size:12px;text-align:center;padding:22px 0 8px;line-height:1.6}
 </style>
 </head>
@@ -52,8 +68,31 @@ footer{color:var(--dim);font-size:12px;text-align:center;padding:22px 0 8px;line
   </nav>
 </header>
 <main id="main"></main>
+<dialog id="add">
+  <form method="dialog">
+    <h2>Add a prospect</h2>
+    <label>Company</label><input name="company" required maxlength="80" autocomplete="off">
+    <div class="pair">
+      <div><label>Contact</label><input name="contact" maxlength="60" autocomplete="off"></div>
+      <div><label>Role</label><input name="role" maxlength="40" autocomplete="off"></div>
+    </div>
+    <div class="pair">
+      <div><label>Phone</label><input name="phone" type="tel" maxlength="24" autocomplete="off"></div>
+      <div><label>Metro</label><input name="metro" maxlength="40" autocomplete="off"></div>
+    </div>
+    <label>Email</label><input name="email" type="email" maxlength="80" autocomplete="off">
+    <div class="pair">
+      <div><label>Stage</label><select name="stage"></select></div>
+      <div><label>Trigger</label><select name="trigger"></select></div>
+    </div>
+    <div class="btns">
+      <button value="cancel" class="x" type="submit" formnovalidate>Cancel</button>
+      <button value="save" class="go" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
 <footer>
-  Free tier: 10 fresh prospects a day. Sample data shown, all companies and numbers are fictional.<br>
+  Free tier: add your own prospects, plus 10 fresh sample rows a day. Sample companies and numbers are fictional.<br>
   Open source. No account, no network, no tracking.
 </footer>
 <script type="module" src="app.js"></script>
