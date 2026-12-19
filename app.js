@@ -19,6 +19,7 @@ let list = dealToday(load('decom.list', emptyState()), ids, PLAN, Date.now());
 save('decom.list', list);
 let done = load('decom.jobs', {});           // jobId -> boolean (job "finished" tick)
 let mine = load('decom.mine', []);           // the user's own prospects: always visible, never daily-capped
+let myjobs = load('decom.myjobs', []);       // the user's own jobs: real crew/truck estimate, deletable
 
 // ponytail: mirrors the Prospect.trigger union in src/lib/types.ts; build_web.sh asserts they match
 const TRIGGERS = ['move', 'lease-end', 'closure', 'consolidation'];
@@ -52,19 +53,21 @@ function prospectCard(p, mineRow) {
   </div>`;
 }
 
-function jobCard(j) {
+function jobCard(j, mineRow) {
   const e = estimate(j.squareFeet, j.workstations);
   const fin = !!done[j.id];
+  const when = (j.start && j.end) ? ` &middot; ${esc(j.start)} to ${esc(j.end)}` : '';
   return `<div class="card">
     <div class="co">${esc(j.name)}</div>
-    <div class="who">${j.squareFeet.toLocaleString()} sq ft &middot; ${j.workstations} workstations &middot; ${esc(j.start)} to ${esc(j.end)}</div>
+    <div class="who">${j.squareFeet.toLocaleString()} sq ft &middot; ${j.workstations} workstations${when}</div>
     <div class="row">
       ${j.freightElevator ? '<span class="tag">freight elevator</span>' : ''}
       ${j.dock ? '<span class="tag">loading dock</span>' : ''}
       <span class="tag">${j.floors} floor${j.floors > 1 ? 's' : ''}</span>
+      ${mineRow ? `<span class="tag mine">yours</span><button class="del" data-deljob="${esc(j.id)}" title="Remove">&times;</button>` : ''}
     </div>
     <div class="est"><b>${e.crewDays}</b> crew-day${e.crewDays > 1 ? 's' : ''}, crew of <b>${e.crewSize}</b>, <b>${e.trucks}</b> truck${e.trucks > 1 ? 's' : ''}</div>
-    <label class="chk"><input type="checkbox" data-job="${j.id}"${fin ? ' checked' : ''}> marked complete</label>
+    <label class="chk"><input type="checkbox" data-job="${esc(j.id)}"${fin ? ' checked' : ''}> marked complete</label>
   </div>`;
 }
 
@@ -72,14 +75,16 @@ function render(view) {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   let html = '';
   if (view === 'jobs') {
-    html = MOCK_JOBS.map(jobCard).join('') || '<div class="empty">No jobs yet.</div>';
+    const mineHtml = myjobs.map(j => jobCard(j, true)).join('');
+    const sampleHtml = MOCK_JOBS.map(j => jobCard(j)).join('');
+    html = '<button class="addbar" data-add="job">+ Add a job to estimate</button>' + mineHtml + sampleHtml;
   } else if (view === 'prospects') {
     const seen = visibleIds(list, ids, PLAN).map(id => byId[id])
       .sort((a, b) => STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage));
     const mineHtml = mine.map(p => prospectCard(p, true)).join('');
     const sampleHtml = seen.map(p => prospectCard(p)).join('');
     const empty = (mine.length || sampleHtml) ? '' : '<div class="empty">Add your own above, or open Today to unlock sample rows.</div>';
-    html = '<button class="addbar">+ Add your own prospect</button>' + mineHtml + sampleHtml + empty;
+    html = '<button class="addbar" data-add="prospect">+ Add your own prospect</button>' + mineHtml + sampleHtml + empty;
   } else { // today
     const today = list.todayIds.map(id => byId[id]);
     const cap = atDailyCap(list, PLAN)
@@ -119,6 +124,29 @@ form.addEventListener('submit', e => {
   render('prospects');
 });
 
+// ---- add-your-own job (native <dialog>, real estimate, stored in decom.myjobs) ----
+const jobDlg = document.getElementById('addjob');
+const jobForm = jobDlg.querySelector('form');
+jobForm.addEventListener('submit', e => {
+  if (e.submitter?.value === 'save' && jobForm.name.value.trim() && +jobForm.squareFeet.value > 0 && +jobForm.workstations.value > 0) {
+    myjobs = [{
+      id: 'uj' + Date.now().toString(36),
+      name: jobForm.name.value.trim(),
+      squareFeet: +jobForm.squareFeet.value,
+      workstations: +jobForm.workstations.value,
+      floors: Math.max(1, +jobForm.floors.value || 1),
+      freightElevator: jobForm.freightElevator.checked,
+      dock: jobForm.dock.checked,
+      start: jobForm.start.value,
+      end: jobForm.end.value,
+      done: {},
+    }, ...myjobs];
+    save('decom.myjobs', myjobs);
+  }
+  jobForm.reset();
+  render('jobs');
+});
+
 main.addEventListener('change', e => {
   const id = e.target.dataset?.job;
   if (!id) return;
@@ -126,9 +154,13 @@ main.addEventListener('change', e => {
   save('decom.jobs', done);
 });
 main.addEventListener('click', e => {
-  if (e.target.classList.contains('addbar')) return dlg.showModal();
+  const add = e.target.dataset.add;
+  if (add === 'job') return jobDlg.showModal();
+  if (add === 'prospect') return dlg.showModal();
   const del = e.target.dataset.del;
-  if (del) { mine = mine.filter(p => p.id !== del); save('decom.mine', mine); render('prospects'); }
+  if (del) { mine = mine.filter(p => p.id !== del); save('decom.mine', mine); return render('prospects'); }
+  const dj = e.target.dataset.deljob;
+  if (dj) { myjobs = myjobs.filter(j => j.id !== dj); save('decom.myjobs', myjobs); render('jobs'); }
 });
 document.querySelector('nav').addEventListener('click', e => {
   if (e.target.dataset.v) render(e.target.dataset.v);

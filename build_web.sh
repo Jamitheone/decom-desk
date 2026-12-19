@@ -59,9 +59,10 @@ tline=$(grep -E "trigger:[[:space:]]*'" src/lib/types.ts | head -1)
 want=$(echo "$tline" | grep -oE "'[a-z-]+'" | tr -d "'" | sort -u | tr '\n' ' ')
 got=$(grep -E "const TRIGGERS" "$WEB/app.js" | grep -oE "'[a-z-]+'" | tr -d "'" | sort -u | tr '\n' ' ')
 [ -n "$want" ] && [ "$want" = "$got" ] || FAIL "TRIGGERS drift vs types.ts: want=[$want] got=[$got]"
-grep -q "decom.mine" "$WEB/app.js" || FAIL "add-your-own persistence (decom.mine) missing from app.js"
-# prospectCard takes (p, mineRow); a bare .map(prospectCard) leaks the array index as mineRow
-! grep -qE "map\(prospectCard\)" "$WEB/app.js" || FAIL "bare map(prospectCard) leaks index as mineRow — wrap: .map(p => prospectCard(p))"
+grep -q "decom.mine" "$WEB/app.js" || FAIL "add-your-own prospect persistence (decom.mine) missing from app.js"
+grep -q "decom.myjobs" "$WEB/app.js" || FAIL "add-your-own job persistence (decom.myjobs) missing from app.js"
+# cards take (item, mineRow); a bare .map(card) leaks the array index as mineRow (seen as a stray "yours" tag)
+! grep -qE "map\((prospectCard|jobCard)\)" "$WEB/app.js" || FAIL "bare .map(card) leaks index as mineRow — wrap: .map(x => card(x))"
 grep -q 'id="add"' "$WEB/index.html" || FAIL "add-prospect dialog missing from index.html"
 
 # --- 4. no-network guard: the shipped app must not call out ---

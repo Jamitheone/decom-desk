@@ -1,5 +1,5 @@
 // Cache-first offline shell. Bump CACHE on any asset change.
-const CACHE = 'decom-desk-v2';
+const CACHE = 'decom-desk-v3';
 const ASSETS = [
   '.', 'index.html', 'app.js', 'lib/decom.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
