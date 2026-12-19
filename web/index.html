@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Decom Desk</title>
+<meta name="description" content="Office decommissioning tracker. Prospects, jobs, crew and truck estimates. Offline, nothing leaves your device.">
+<meta name="theme-color" content="#0d1420">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0d1420;--card:#141d2e;--line:#243247;--ink:#e6edf6;--dim:#8a99af;--acc:#5bb3f0;--won:#49c17a;--warn:#f0a44b}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{max-width:720px;margin:0 auto;padding:0 16px env(safe-area-inset-bottom) 16px;min-height:100vh}
+header{position:sticky;top:0;background:linear-gradient(var(--bg),var(--bg) 70%,transparent);padding:18px 0 10px;z-index:5}
+h1{font-size:23px;font-weight:700;letter-spacing:-.01em}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:13px;margin-top:2px}
+nav{display:flex;gap:6px;margin-top:14px}
+nav button{flex:1;background:var(--card);color:var(--dim);border:1px solid var(--line);border-radius:10px;padding:9px 0;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+nav button.on{color:var(--ink);border-color:var(--acc);background:#16233a}
+.cap{background:#2a2015;border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin:10px 0}
+.co{font-size:16px;font-weight:700}
+.who{color:var(--dim);font-size:13px;margin-top:1px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px}
+.tag{font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.tag.stage{color:var(--acc);border-color:var(--acc)}
+.tag.won{color:var(--won);border-color:var(--won)}
+.fresh{color:var(--dim);font-size:12px;margin-top:8px}
+.fresh.stale{color:var(--warn)}
+.acts{display:flex;gap:8px;margin-top:11px}
+.acts a{flex:1;text-align:center;text-decoration:none;background:#16233a;border:1px solid var(--line);color:var(--acc);border-radius:9px;padding:8px 0;font-size:14px;font-weight:600}
+.est{margin-top:9px;font-size:14px;color:var(--ink)}
+.est b{color:var(--acc)}
+.chk{display:flex;align-items:center;gap:9px;margin-top:10px;color:var(--dim);font-size:14px;cursor:pointer;user-select:none}
+.chk input{width:18px;height:18px;accent-color:var(--won)}
+.empty{color:var(--dim);text-align:center;padding:40px 0}
+footer{color:var(--dim);font-size:12px;text-align:center;padding:22px 0 8px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>Decom<span>&nbsp;Desk</span></h1>
+  <div class="sub">Office decommissioning. Offline. Nothing leaves this device.</div>
+  <nav>
+    <button data-v="today" class="on">Today</button>
+    <button data-v="prospects">Prospects</button>
+    <button data-v="jobs">Jobs</button>
+  </nav>
+</header>
+<main id="main"></main>
+<footer>
+  Free tier: 10 fresh prospects a day. Sample data shown, all companies and numbers are fictional.<br>
+  Open source. No account, no network, no tracking.
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
