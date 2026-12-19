@@ -2,6 +2,8 @@
 
 A small, calm phone app for office decommissioning crews: a daily call list of prospects, simple stages, square-foot estimates, and one-tap call and text. Built with Expo and expo-router, it runs offline on mock data out of the box and can point at any read-only backend for live data.
 
+**Try it now (no install):** the free-tier web version is live at **https://jamitheone.github.io/decom-desk/** — open it on a phone or desktop and "Add to Home Screen" / "Install" to use it offline as an app. It reuses the app's own pure logic (see [`web/`](web/)) so the daily list, stages and estimates behave exactly like the native app.
+
 ## What it does
 - Today: the short list of who to call now, ranked by trigger and freshness
 - Prospects: the full pipeline with stages (new, contacted, walkthrough, quoted), search, and per-prospect notes
