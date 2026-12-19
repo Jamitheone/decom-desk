@@ -18,6 +18,10 @@ const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 let list = dealToday(load('decom.list', emptyState()), ids, PLAN, Date.now());
 save('decom.list', list);
 let done = load('decom.jobs', {});           // jobId -> boolean (job "finished" tick)
+let mine = load('decom.mine', []);           // the user's own prospects: always visible, never daily-capped
+
+// ponytail: mirrors the Prospect.trigger union in src/lib/types.ts; build_web.sh asserts they match
+const TRIGGERS = ['move', 'lease-end', 'closure', 'consolidation'];
 
 // ---- freshness (relative to the sample's own "now" so demo data reads naturally) ----
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -26,22 +30,25 @@ function ago(ms) {
   return d <= 0 ? 'checked today' : d === 1 ? 'checked 1 day ago' : `checked ${d} days ago`;
 }
 
-function prospectCard(p) {
+function prospectCard(p, mineRow) {
   const stageCls = p.stage === 'won' ? 'won' : 'stage';
   const stale = (MOCK_NOW - p.checkedAtMs) > 3 * 86400000;
+  const who = [p.contact, p.role, p.metro].map(esc).filter(Boolean).join(' &middot; ');
+  const acts = [
+    p.phone ? `<a href="${telLink(p.phone)}">Call</a>` : '',
+    p.email ? `<a href="${mailLink(p.email, 'Office decommissioning')}">Email</a>` : '',
+  ].join('');
   return `<div class="card">
     <div class="co">${esc(p.company)}</div>
-    <div class="who">${esc(p.contact)} &middot; ${esc(p.role)} &middot; ${esc(p.metro)}</div>
+    ${who ? `<div class="who">${who}</div>` : ''}
     <div class="row">
       <span class="tag ${stageCls}">${esc(p.stageName || p.stage)}</span>
       <span class="tag">${esc(p.trigger.replace('-', ' '))}</span>
       <span class="tag">${esc(p.source)}</span>
+      ${mineRow ? `<span class="tag mine">yours</span><button class="del" data-del="${esc(p.id)}" title="Remove">&times;</button>` : ''}
     </div>
     <div class="fresh${stale ? ' stale' : ''}">${ago(p.checkedAtMs)}</div>
-    <div class="acts">
-      <a href="${telLink(p.phone)}">Call</a>
-      <a href="${mailLink(p.email, 'Office decommissioning')}">Email</a>
-    </div>
+    ${acts ? `<div class="acts">${acts}</div>` : ''}
   </div>`;
 }
 
@@ -67,25 +74,61 @@ function render(view) {
   if (view === 'jobs') {
     html = MOCK_JOBS.map(jobCard).join('') || '<div class="empty">No jobs yet.</div>';
   } else if (view === 'prospects') {
-    const seen = visibleIds(list, ids, PLAN).map(id => byId[id]);
-    html = (seen.length ? seen : [])
-      .sort((a, b) => STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage))
-      .map(prospectCard).join('')
-      || '<div class="empty">Open Today to unlock your first rows.</div>';
+    const seen = visibleIds(list, ids, PLAN).map(id => byId[id])
+      .sort((a, b) => STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage));
+    const mineHtml = mine.map(p => prospectCard(p, true)).join('');
+    const sampleHtml = seen.map(p => prospectCard(p)).join('');
+    const empty = (mine.length || sampleHtml) ? '' : '<div class="empty">Add your own above, or open Today to unlock sample rows.</div>';
+    html = '<button class="addbar">+ Add your own prospect</button>' + mineHtml + sampleHtml + empty;
   } else { // today
     const today = list.todayIds.map(id => byId[id]);
     const cap = atDailyCap(list, PLAN)
       ? `<div class="cap">${DAILY_CAP_MESSAGE}</div>` : '';
-    html = cap + (today.map(prospectCard).join('') || '<div class="empty">No new rows today.</div>');
+    html = cap + (today.map(p => prospectCard(p)).join('') || '<div class="empty">No new rows today.</div>');
   }
   main.innerHTML = html;
 }
+
+// ---- add-your-own prospect (native <dialog>, stored in decom.mine) ----
+const dlg = document.getElementById('add');
+const form = dlg.querySelector('form');
+form.stage.innerHTML = STAGES.map(s => `<option value="${s}">${s}</option>`).join('');
+form.trigger.innerHTML = TRIGGERS.map(t => `<option value="${t}">${t.replace('-', ' ')}</option>`).join('');
+
+form.addEventListener('submit', e => {
+  if (e.submitter?.value === 'save' && form.company.value.trim()) {
+    const now = Date.now();
+    mine = [{
+      id: 'u' + now.toString(36),
+      company: form.company.value.trim(),
+      contact: form.contact.value.trim(),
+      role: form.role.value.trim(),
+      phone: form.phone.value.trim(),
+      email: form.email.value.trim(),
+      stage: form.stage.value,
+      source: 'added by you',
+      trigger: form.trigger.value,
+      metro: form.metro.value.trim(),
+      checkedAtMs: now,
+      lastTouchMs: null,
+      notes: [],
+    }, ...mine];
+    save('decom.mine', mine);
+  }
+  form.reset();
+  render('prospects');
+});
 
 main.addEventListener('change', e => {
   const id = e.target.dataset?.job;
   if (!id) return;
   done[id] = e.target.checked;
   save('decom.jobs', done);
+});
+main.addEventListener('click', e => {
+  if (e.target.classList.contains('addbar')) return dlg.showModal();
+  const del = e.target.dataset.del;
+  if (del) { mine = mine.filter(p => p.id !== del); save('decom.mine', mine); render('prospects'); }
 });
 document.querySelector('nav').addEventListener('click', e => {
   if (e.target.dataset.v) render(e.target.dataset.v);

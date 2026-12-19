@@ -54,6 +54,16 @@ if (big.crewDays !== 17 || big.trucks !== 6) throw new Error('estimate big wrong
 console.log('oracle ok');
 " || FAIL "logic oracle failed"
 
+# --- 3b. add-your-own enums track the Prospect type, and the wiring is present ---
+tline=$(grep -E "trigger:[[:space:]]*'" src/lib/types.ts | head -1)
+want=$(echo "$tline" | grep -oE "'[a-z-]+'" | tr -d "'" | sort -u | tr '\n' ' ')
+got=$(grep -E "const TRIGGERS" "$WEB/app.js" | grep -oE "'[a-z-]+'" | tr -d "'" | sort -u | tr '\n' ' ')
+[ -n "$want" ] && [ "$want" = "$got" ] || FAIL "TRIGGERS drift vs types.ts: want=[$want] got=[$got]"
+grep -q "decom.mine" "$WEB/app.js" || FAIL "add-your-own persistence (decom.mine) missing from app.js"
+# prospectCard takes (p, mineRow); a bare .map(prospectCard) leaks the array index as mineRow
+! grep -qE "map\(prospectCard\)" "$WEB/app.js" || FAIL "bare map(prospectCard) leaks index as mineRow — wrap: .map(p => prospectCard(p))"
+grep -q 'id="add"' "$WEB/index.html" || FAIL "add-prospect dialog missing from index.html"
+
 # --- 4. no-network guard: the shipped app must not call out ---
 if grep -RInE "fetch\(|XMLHttpRequest|WebSocket|https?://[a-z]" "$WEB/app.js" "$WEB/index.html" "$WEB/lib/decom.js" \
    | grep -vE "serviceWorker|register\('sw" ; then
